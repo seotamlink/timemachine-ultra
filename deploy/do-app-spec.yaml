@@ -1,0 +1,41 @@
+name: timemachine-ultra
+region: sgp  # Singapore - closest to Vietnam
+
+services:
+  - name: backend
+    source_dir: backend
+    github:
+      repo: YOUR_GITHUB_USERNAME/timemachine-ultra
+      branch: main
+      deploy_on_push: true
+    run_command: node server.js
+    build_command: npm install
+    environment_slug: node-js
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    http_port: 3001
+    health_check:
+      http_path: /health
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: FRONTEND_URL
+        value: ${APP_URL}
+
+static_sites:
+  - name: frontend
+    source_dir: frontend
+    github:
+      repo: YOUR_GITHUB_USERNAME/timemachine-ultra
+      branch: main
+      deploy_on_push: true
+    build_command: npm install && npm run build
+    output_dir: dist
+    environment_slug: node-js
+    envs:
+      - key: VITE_API_URL
+        value: ${backend.PUBLIC_URL}/api
+    routes:
+      - path: /
